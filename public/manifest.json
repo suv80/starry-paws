@@ -1,0 +1,14 @@
+{
+  "name": "绒迹星空 StarryPaws",
+  "short_name": "绒迹星空",
+  "description": "你的口袋毛绒星象宠物 · 地球与星际的治愈收集之旅",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FDF8EE",
+  "theme_color": "#FDF8EE",
+  "orientation": "portrait",
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
