@@ -28,19 +28,28 @@ export const REGION_NODES: RegionNode[] = [
   { id: 'sector_orion', name: '猎户星云', parent: '星际', realm: 'space', level: 'sector', dropWeight: 8 },
 ];
 
-export const OUTFITS = [
-  { id: 'daily', name: '日常', tag: '定版 · 穿着呢', emoji: '🧸' },
-  { id: 'sanyang', name: '三阳开泰', tag: '羊年限定', emoji: '🏮' },
-  { id: 'shepherd', name: '牧羊小守', tag: '羊年限定', emoji: '🐏' },
-  { id: 'lantern', name: '星夜守灯', tag: '图鉴第一套', emoji: '✨' },
-  { id: 'xmas_eve', name: '平安夜守灯', tag: '圣诞限定', emoji: '🎄' },
-  { id: 'xmas_morning', name: '圣诞清晨', tag: '圣诞限定', emoji: '🎁' },
-  { id: 'zeus', name: '宙斯 · 雷霆', tag: '希腊神话 · 第一套', emoji: '⚡' },
-  { id: 'athena', name: '雅典娜 · 智慧', tag: '希腊神话 · 第二套', emoji: '🦉' },
-  { id: 'apollo', name: '阿波罗 · 太阳', tag: '希腊神话 · 第三套', emoji: '☀️' },
-  { id: 'artemis', name: '阿尔忒弥斯 · 月亮', tag: '希腊神话 · 第四套', emoji: '🌙' },
-  { id: 'poseidon', name: '波塞冬 · 海洋', tag: '希腊神话 · 第五套', emoji: '🔱' },
-  { id: 'hades', name: '哈迪斯 · 冥界', tag: '希腊神话 · 第六套', emoji: '🖤' },
-  { id: 'hermes', name: '赫尔墨斯 · 信使', tag: '希腊神话 · 第七套', emoji: '💌' },
-  { id: 'aphrodite', name: '阿佛洛狄忒 · 爱与美', tag: '希腊神话 · 第八套', emoji: '🌹' },
+export interface Outfit {
+  id: string;
+  name: string;
+  tag: string;
+  emoji: string;
+  unlockCost: number;   // 0 表示初始自带
+  unlockHint: string;   // 解锁说明
+}
+
+export const OUTFITS: Outfit[] = [
+  { id: 'daily', name: '日常', tag: '定版 · 初始套装', emoji: '🧸', unlockCost: 0, unlockHint: '初始解锁' },
+  { id: 'lantern', name: '星夜守灯', tag: '图鉴第一套', emoji: '✨', unlockCost: 120, unlockHint: '120 星尘解锁' },
+  { id: 'sanyang', name: '三阳开泰', tag: '羊年限定', emoji: '🏮', unlockCost: 300, unlockHint: '300 星尘解锁' },
+  { id: 'shepherd', name: '牧羊小守', tag: '羊年限定', emoji: '🐏', unlockCost: 300, unlockHint: '300 星尘解锁' },
+  { id: 'xmas_eve', name: '平安夜守灯', tag: '圣诞限定', emoji: '🎄', unlockCost: 360, unlockHint: '360 星尘解锁' },
+  { id: 'xmas_morning', name: '圣诞清晨', tag: '圣诞限定', emoji: '🎁', unlockCost: 360, unlockHint: '360 星尘解锁' },
+  { id: 'zeus', name: '宙斯 · 雷霆', tag: '希腊神话 · 第一套', emoji: '⚡', unlockCost: 500, unlockHint: '500 星尘解锁' },
+  { id: 'athena', name: '雅典娜 · 智慧', tag: '希腊神话 · 第二套', emoji: '🦉', unlockCost: 500, unlockHint: '500 星尘解锁' },
+  { id: 'apollo', name: '阿波罗 · 太阳', tag: '希腊神话 · 第三套', emoji: '☀️', unlockCost: 500, unlockHint: '500 星尘解锁' },
+  { id: 'artemis', name: '阿尔忒弥斯 · 月亮', tag: '希腊神话 · 第四套', emoji: '🌙', unlockCost: 500, unlockHint: '500 星尘解锁' },
+  { id: 'poseidon', name: '波塞冬 · 海洋', tag: '希腊神话 · 第五套', emoji: '🔱', unlockCost: 500, unlockHint: '500 星尘解锁' },
+  { id: 'hades', name: '哈迪斯 · 冥界', tag: '希腊神话 · 第六套', emoji: '🖤', unlockCost: 500, unlockHint: '500 星尘解锁' },
+  { id: 'hermes', name: '赫尔墨斯 · 信使', tag: '希腊神话 · 第七套', emoji: '💌', unlockCost: 500, unlockHint: '500 星尘解锁' },
+  { id: 'aphrodite', name: '阿佛洛狄忒 · 爱与美', tag: '希腊神话 · 第八套', emoji: '🌹', unlockCost: 500, unlockHint: '500 星尘解锁' },
 ];

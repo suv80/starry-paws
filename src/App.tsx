@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Home, Briefcase, BookOpen, Shirt, Sparkles, ChevronLeft, ChevronRight, Settings } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { Home, Briefcase, BookOpen, Shirt, Sparkles, ChevronLeft, ChevronRight, Settings, Lock } from 'lucide-react';
 import { OUTFITS, REGION_NODES } from './data/regions';
 
 type Tab = 'home' | 'travel' | 'book' | 'wardrobe';
@@ -8,6 +8,43 @@ interface StarParticle {
   id: number;
   x: number;
   y: number;
+}
+
+const STORAGE_KEY = 'starry-paws-save-v1';
+
+interface SaveData {
+  unlockedOutfits: string[];
+  equippedOutfitId: string;
+  stardust: number;
+  mood: number;
+}
+
+function loadSave(): SaveData {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw) as Partial<SaveData>;
+      const unlocked = Array.isArray(parsed.unlockedOutfits) && parsed.unlockedOutfits.length > 0
+        ? Array.from(new Set(['daily', ...parsed.unlockedOutfits]))
+        : ['daily'];
+      return {
+        unlockedOutfits: unlocked,
+        equippedOutfitId: parsed.equippedOutfitId && unlocked.includes(parsed.equippedOutfitId)
+          ? parsed.equippedOutfitId
+          : 'daily',
+        stardust: typeof parsed.stardust === 'number' ? parsed.stardust : 150,
+        mood: typeof parsed.mood === 'number' ? parsed.mood : 92,
+      };
+    }
+  } catch {
+    // 忽略损坏的本地存档，回退到默认新用户状态
+  }
+  return {
+    unlockedOutfits: ['daily'],
+    equippedOutfitId: 'daily',
+    stardust: 150,
+    mood: 92,
+  };
 }
 
 function PetImage({ id, emoji, name, className }: { id: string; emoji: string; name: string; className?: string }) {
@@ -27,14 +64,28 @@ function PetImage({ id, emoji, name, className }: { id: string; emoji: string; n
 }
 
 export default function App() {
+  const [save, setSave] = useState<SaveData>(() => loadSave());
   const [activeTab, setActiveTab] = useState<Tab>('home');
-  const [outfitIndex, setOutfitIndex] = useState(0);
-  const [mood, setMood] = useState(92);
-  const [stardust, setStardust] = useState(1280);
   const [bubble, setBubble] = useState('在呢，摸摸我~');
   const [particles, setParticles] = useState<StarParticle[]>([]);
+  const [toast, setToast] = useState<string | null>(null);
 
-  const currentOutfit = OUTFITS[outfitIndex];
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(save));
+    } catch {
+      // 忽略隐私模式写入限制
+    }
+  }, [save]);
+
+  const showToast = (msg: string) => {
+    setToast(msg);
+    setTimeout(() => setToast(null), 1800);
+  };
+
+  const unlockedList = OUTFITS.filter((o) => save.unlockedOutfits.includes(o.id));
+  const currentOutfit = OUTFITS.find((o) => o.id === save.equippedOutfitId) || OUTFITS[0];
+  const currentUnlockedIndex = Math.max(0, unlockedList.findIndex((o) => o.id === currentOutfit.id));
 
   const handlePetClick = (e: React.MouseEvent<HTMLDivElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -43,8 +94,11 @@ export default function App() {
     const id = Date.now() + Math.random();
 
     setParticles((prev) => [...prev, { id, x, y }]);
-    setStardust((s) => s + 1);
-    setMood((m) => Math.min(100, m + 1));
+    setSave((prev) => ({
+      ...prev,
+      stardust: prev.stardust + 1,
+      mood: Math.min(100, prev.mood + 1),
+    }));
 
     const lines = ['好舒服呀~', '肚子上的星星亮啦!', '想和你去旅行~', '蹭蹭你的手心✨'];
     setBubble(lines[Math.floor(Math.random() * lines.length)]);
@@ -54,13 +108,59 @@ export default function App() {
     }, 800);
   };
 
-  const prevOutfit = () => setOutfitIndex((i) => (i - 1 + OUTFITS.length) % OUTFITS.length);
-  const nextOutfit = () => setOutfitIndex((i) => (i + 1) % OUTFITS.length);
+  const prevOutfit = () => {
+    if (unlockedList.length <= 1) {
+      showToast('去「衣橱」解锁更多服装吧~');
+      return;
+    }
+    const nextIdx = (currentUnlockedIndex - 1 + unlockedList.length) % unlockedList.length;
+    setSave((prev) => ({ ...prev, equippedOutfitId: unlockedList[nextIdx].id }));
+  };
+
+  const nextOutfit = () => {
+    if (unlockedList.length <= 1) {
+      showToast('去「衣橱」解锁更多服装吧~');
+      return;
+    }
+    const nextIdx = (currentUnlockedIndex + 1) % unlockedList.length;
+    setSave((prev) => ({ ...prev, equippedOutfitId: unlockedList[nextIdx].id }));
+  };
+
+  const handleOutfitCardClick = (outfitId: string) => {
+    const target = OUTFITS.find((o) => o.id === outfitId);
+    if (!target) return;
+
+    if (save.unlockedOutfits.includes(target.id)) {
+      setSave((prev) => ({ ...prev, equippedOutfitId: target.id }));
+      setActiveTab('home');
+      return;
+    }
+
+    if (save.stardust < target.unlockCost) {
+      showToast(`星尘不足，还需要 ${target.unlockCost - save.stardust} 星尘`);
+      return;
+    }
+
+    setSave((prev) => ({
+      ...prev,
+      stardust: prev.stardust - target.unlockCost,
+      unlockedOutfits: [...prev.unlockedOutfits, target.id],
+      equippedOutfitId: target.id,
+    }));
+    showToast(`已解锁「${target.name}」!`);
+  };
 
   return (
     <div className="min-h-screen flex justify-center bg-[#F4ECD8]">
       <div className="w-full max-w-[430px] min-h-screen bg-[#FDF8EE] relative flex flex-col shadow-xl overflow-hidden">
-        
+
+        {/* 轻提示 Toast */}
+        {toast && (
+          <div className="fixed top-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-[#5A4634] text-white text-xs font-medium shadow-lg">
+            {toast}
+          </div>
+        )}
+
         {/* 顶部栏 */}
         <header className="px-4 pt-5 pb-2 flex items-center justify-between">
           <div className="px-3 py-1.5 rounded-full journal-card text-xs font-medium text-[#D97706] flex items-center gap-1.5">
@@ -70,7 +170,7 @@ export default function App() {
           <div className="flex items-center gap-2">
             <div className="px-3 py-1.5 rounded-full journal-card text-xs font-bold flex items-center gap-1">
               <Sparkles className="w-3.5 h-3.5 text-[#EAB308]" />
-              <span>{stardust.toLocaleString()}</span>
+              <span>{save.stardust.toLocaleString()}</span>
             </div>
             <button className="p-1.5 rounded-full journal-card">
               <Settings className="w-4 h-4 text-[#5A4634]" />
@@ -122,12 +222,12 @@ export default function App() {
 
               <div className="text-sm font-bold mt-2">{currentOutfit.name}</div>
               <div className="text-xs text-[#9C8873] mt-0.5">
-                {currentOutfit.tag} · ({outfitIndex + 1} / {OUTFITS.length})
+                已解锁 {unlockedList.length} / {OUTFITS.length} · 当前第 {currentUnlockedIndex + 1} 套
               </div>
 
               <div className="flex gap-3 mt-4">
                 <div className="px-4 py-1.5 rounded-full journal-card text-xs font-medium">
-                  😊 满足 {mood}%
+                  😊 满足 {save.mood}%
                 </div>
                 <div className="px-4 py-1.5 rounded-full journal-card text-xs font-medium">
                   ⚡ 能量 80/100
@@ -207,24 +307,53 @@ export default function App() {
 
           {activeTab === 'wardrobe' && (
             <div className="pt-4 space-y-4">
-              <h2 className="text-lg font-bold">宠物衣橱 ({OUTFITS.length})</h2>
+              <div className="flex items-center justify-between">
+                <h2 className="text-lg font-bold">宠物衣橱</h2>
+                <span className="text-xs px-2.5 py-1 rounded-full journal-card text-[#B45309] font-medium">
+                  已解锁 {unlockedList.length} / {OUTFITS.length}
+                </span>
+              </div>
               <div className="grid grid-cols-2 gap-3">
-                {OUTFITS.map((o, idx) => (
-                  <button
-                    key={o.id}
-                    onClick={() => { setOutfitIndex(idx); setActiveTab('home'); }}
-                    className={`p-3 rounded-2xl journal-card text-left transition active:scale-95 ${
-                      idx === outfitIndex ? 'ring-2 ring-[#EAB308]' : ''
-                    }`}
-                  >
-                    {/* 衣橱缩略图也同步 4:5 比例 */}
-                    <div className="w-full aspect-[4/5] rounded-xl bg-[#FDF8EE] mb-2 overflow-hidden flex items-center justify-center">
-                      <PetImage id={o.id} emoji={o.emoji} name={o.name} className="w-full h-full object-cover" />
-                    </div>
-                    <div className="text-sm font-bold">{o.name}</div>
-                    <div className="text-[11px] text-[#9C8873]">{o.tag}</div>
-                  </button>
-                ))}
+                {OUTFITS.map((o) => {
+                  const unlocked = save.unlockedOutfits.includes(o.id);
+                  const equipped = o.id === currentOutfit.id;
+                  return (
+                    <button
+                      key={o.id}
+                      onClick={() => handleOutfitCardClick(o.id)}
+                      className={`p-3 rounded-2xl journal-card text-left transition active:scale-95 relative ${
+                        equipped ? 'ring-2 ring-[#EAB308]' : ''
+                      }`}
+                    >
+                      {/* 衣橱缩略图 4:5 比例 */}
+                      <div className="w-full aspect-[4/5] rounded-xl bg-[#FDF8EE] mb-2 overflow-hidden flex items-center justify-center relative">
+                        <PetImage
+                          id={o.id}
+                          emoji={o.emoji}
+                          name={o.name}
+                          className={`w-full h-full object-cover ${unlocked ? '' : 'grayscale opacity-50'}`}
+                        />
+                        {!unlocked && (
+                          <div className="absolute inset-0 bg-[#5A4634]/25 flex flex-col items-center justify-center text-white">
+                            <div className="p-2 rounded-full bg-[#5A4634]/70 mb-1">
+                              <Lock className="w-4 h-4" />
+                            </div>
+                            <span className="text-[11px] font-bold bg-[#5A4634]/70 px-2 py-0.5 rounded-full">
+                              {o.unlockCost} 星尘
+                            </span>
+                          </div>
+                        )}
+                      </div>
+                      <div className="text-sm font-bold flex items-center justify-between">
+                        <span>{o.name}</span>
+                        {equipped && <span className="text-[10px] text-[#B45309]">穿着中</span>}
+                      </div>
+                      <div className="text-[11px] text-[#9C8873]">
+                        {unlocked ? o.tag : o.unlockHint}
+                      </div>
+                    </button>
+                  );
+                })}
               </div>
             </div>
           )}
