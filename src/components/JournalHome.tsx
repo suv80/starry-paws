@@ -197,11 +197,6 @@ export function JournalHome({ save, onPetTap, onOpenPrep, onClaimTrip, onOpenSet
               <div className="aspect-square w-full overflow-hidden rounded-xl border border-[#E7D8C0] bg-[#EFE4D1]">
                 {item.image && <img src={item.image} alt={item.title} className="h-full w-full object-contain" />}
               </div>
-              {item.tag && (
-                <span className="mt-2 rounded-full bg-[#F1DEC0]/75 px-2 py-0.5 text-[9px] text-[#7D6752]">
-                  {item.tag}
-                </span>
-              )}
               <div className="mt-2 w-full text-[10px] text-[#8C7660]">
                 {item.date} · {item.location}
               </div>

@@ -2,14 +2,12 @@ import type { TabId } from "../types/game";
 
 interface BottomNavProps {
   active: TabId;
-  unreadMailCount?: number;
-  travelDot?: boolean;
+  unreadMailCount: number;
   onSelect: (tab: TabId) => void;
 }
 
 const NAV_ITEMS: { id: TabId; label: string }[] = [
   { id: "journal", label: "手账" },
-  { id: "travel", label: "启程" },
   { id: "mail", label: "信箱" },
   { id: "codex", label: "博物志" },
   { id: "shop", label: "小铺" },
@@ -31,14 +29,6 @@ function NavIcon({ id, active }: { id: TabId; active: boolean }) {
             strokeLinejoin="round"
           />
           <path d="M8.5 4.5V21M11.5 8.5h4M11.5 12h3" stroke={stroke} strokeWidth="1.8" strokeLinecap="round" />
-        </svg>
-      );
-    case "travel":
-      return (
-        <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" aria-hidden="true">
-          <path d="M9 6.5a3 3 0 0 1 6 0V8H9V6.5Z" stroke={stroke} strokeWidth="1.8" strokeLinejoin="round" />
-          <rect x="5.5" y="8" width="13" height="12" rx="3.5" fill={fill} stroke={stroke} strokeWidth="1.8" />
-          <path d="M8.5 12.5h7M12 10.5v4" stroke={stroke} strokeWidth="1.8" strokeLinecap="round" />
         </svg>
       );
     case "mail":
@@ -86,13 +76,12 @@ function NavIcon({ id, active }: { id: TabId; active: boolean }) {
   }
 }
 
-export function BottomNav({ active, unreadMailCount = 0, travelDot = false, onSelect }: BottomNavProps) {
+export function BottomNav({ active, unreadMailCount = 0, onSelect }: BottomNavProps) {
   return (
-    <nav className="sticky bottom-0 z-20 grid grid-cols-5 border-t border-[#E6D7BF] bg-[#FAF3E6]/95 backdrop-blur">
+    <nav className="sticky bottom-0 z-20 grid grid-cols-4 border-t border-[#E6D7BF] bg-[#FAF3E6]/95 backdrop-blur">
       {NAV_ITEMS.map((item) => {
         const isActive = item.id === active;
         const showBadge = item.id === "mail" && unreadMailCount > 0;
-        const showDot = item.id === "travel" && Boolean(travelDot) && !showBadge;
 
         return (
           <button
@@ -114,7 +103,6 @@ export function BottomNav({ active, unreadMailCount = 0, travelDot = false, onSe
                   {unreadMailCount}
                 </span>
               )}
-              {showDot && <span className="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full bg-[#D98254]" />}
             </span>
             <span>{item.label}</span>
           </button>

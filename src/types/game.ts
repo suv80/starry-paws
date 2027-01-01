@@ -1,4 +1,4 @@
-export type TabId = "journal" | "travel" | "mail" | "codex" | "shop";
+export type TabId = "journal" | "mail" | "codex" | "shop";
 
 export type ScreenMode = "main" | "prep";
 

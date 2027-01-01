@@ -6,6 +6,7 @@ interface TravelPrepProps {
   save: SaveState;
   onEquipItem: (itemId: string) => void;
   onDepart: () => void;
+  onClose: () => void;
 }
 
 const SLOT_META: { key: ItemCategory; label: string }[] = [
@@ -20,7 +21,7 @@ const TAB_LABEL: Record<ItemCategory, string> = {
   compass: "星际补给",
 };
 
-export function TravelPrep({ save, onEquipItem, onDepart }: TravelPrepProps) {
+export function TravelPrep({ save, onEquipItem, onDepart, onClose }: TravelPrepProps) {
   const [activeCategory, setActiveCategory] = useState<ItemCategory>("food");
   const [confirmOpen, setConfirmOpen] = useState(false);
 
@@ -57,10 +58,18 @@ export function TravelPrep({ save, onEquipItem, onDepart }: TravelPrepProps) {
           <span className="rounded-full border border-[#E5D7C1] bg-[#FAF4E8] px-2.5 py-0.5">
             能量 {save.energy}/{save.maxEnergy}
           </span>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="关闭行囊整备"
+            className="flex h-7 w-7 items-center justify-center rounded-full border border-[#E5D7C1] bg-[#FAF4E8] text-sm leading-none text-[#5A4634] transition hover:bg-[#EFE4D1]"
+          >
+            ×
+          </button>
         </div>
       </header>
 
-      {/* 行囊线索卡（替代原目的地选择） */}
+      {/* 行囊线索卡 */}
       <section className="rounded-2xl border border-[#E5D7C1] bg-[#FAF4E8] p-3.5 shadow-2xs">
         <div className="text-xs font-semibold text-[#5A4634]">这次会去哪里？</div>
         <p className="mt-1 text-xs leading-relaxed text-[#7D6752]">{hintText}</p>
@@ -86,7 +95,7 @@ export function TravelPrep({ save, onEquipItem, onDepart }: TravelPrepProps) {
                     <div className="my-2 h-14 w-14 overflow-hidden rounded-xl border border-[#E7D8C0] bg-[#EFE4D1]">
                       {item.image && <img src={item.image} alt={item.name} className="h-full w-full object-contain" />}
                     </div>
-                    <span className="text-[11px] text-[#7D6752]">{item.name}</span>
+                    <span className="w-full truncate text-[11px] text-[#7D6752]">{item.name}</span>
                   </>
                 ) : (
                   <div className="my-2 flex h-14 w-full flex-col items-center justify-center rounded-xl border border-dashed border-[#D8C5AA] bg-[#FDF8EE] text-[#9A846D]">
@@ -134,7 +143,7 @@ export function TravelPrep({ save, onEquipItem, onDepart }: TravelPrepProps) {
                   <div className="my-1.5 h-12 w-12 overflow-hidden rounded-xl border border-[#E7D8C0] bg-[#EFE4D1]">
                     {item.image && <img src={item.image} alt={item.name} className="h-full w-full object-contain" />}
                   </div>
-                  <span className="truncate text-[11px] font-medium text-[#5A4634]">{item.name}</span>
+                  <span className="w-full truncate text-[11px] font-medium text-[#5A4634]">{item.name}</span>
                   <span className="mt-0.5 text-[9px] text-[#8C7660]">拥有 {owned}</span>
                 </button>
               );

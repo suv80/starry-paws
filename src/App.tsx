@@ -16,7 +16,7 @@ import {
   pickDestinationByLoadout,
 } from "./data/catalog";
 
-import type { Postcard, SaveState, ScreenMode, TabId, TravelItem, TripReport } from "./types/game";
+import type { Postcard, SaveState, TabId, TravelItem, TripReport } from "./types/game";
 
 const STORAGE_KEY = "starrypaws.workbench.v1";
 
@@ -67,7 +67,7 @@ function loadSave(): SaveState {
 export default function App() {
   const [save, setSave] = useState<SaveState>(() => loadSave());
   const [tab, setTab] = useState<TabId>("journal");
-  const [screen, setScreen] = useState<ScreenMode>("main");
+  const [prepOpen, setPrepOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [tripReport, setTripReport] = useState<TripReport | null>(null);
   const [toast, setToast] = useState<string | null>(null);
@@ -79,6 +79,18 @@ export default function App() {
       // 忽略存储配额限制
     }
   }, [save]);
+
+  useEffect(() => {
+    const hasModal = prepOpen || settingsOpen || Boolean(tripReport);
+    if (!hasModal) return;
+
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [prepOpen, settingsOpen, tripReport]);
 
   useEffect(() => {
     if (!toast) return;
@@ -192,7 +204,6 @@ export default function App() {
       const nextInventory = { ...prev.inventory };
       const nextLoadout = { ...prev.loadout };
 
-      // 便当、护身符、星际罗盘：只要装配了就各消耗 1 个，归 0 自动卸下
       (["food", "charm", "compass"] as const).forEach((slot) => {
         const id = prev.loadout[slot];
         if (!id) return;
@@ -217,8 +228,8 @@ export default function App() {
       };
     });
 
+    setPrepOpen(false);
     setTab("journal");
-    setScreen("main");
   };
 
   const handleClaimTrip = () => {
@@ -266,7 +277,6 @@ export default function App() {
 
   const handleSelectTab = (next: TabId) => {
     setTab(next);
-    setScreen(next === "travel" ? "prep" : "main");
   };
 
   const handleRenamePet = (name: string) => {
@@ -281,8 +291,8 @@ export default function App() {
     localStorage.removeItem(STORAGE_KEY);
     setSave(INITIAL_SAVE);
     setSettingsOpen(false);
+    setPrepOpen(false);
     setTab("journal");
-    setScreen("main");
   };
 
   const unreadMailCount = save.unlockedMailIds.filter((id) => !save.claimedMailIds.includes(id)).length;
@@ -300,16 +310,11 @@ export default function App() {
     <div className="flex min-h-screen justify-center bg-[#F5ECDC]">
       <div className="flex min-h-screen w-full max-w-[460px] flex-col border-x border-[#E5D7C1] bg-[#FDF8EE]">
         <main className="flex-1 overflow-y-auto">
-          {screen === "prep" ? (
-            <TravelPrep save={save} onEquipItem={handleEquipItem} onDepart={handleDepart} />
-          ) : tab === "journal" ? (
+          {tab === "journal" ? (
             <JournalHome
               save={save}
               onPetTap={handlePetTap}
-              onOpenPrep={() => {
-                setTab("travel");
-                setScreen("prep");
-              }}
+              onOpenPrep={() => setPrepOpen(true)}
               onClaimTrip={handleClaimTrip}
               onOpenSettings={() => setSettingsOpen(true)}
             />
@@ -322,13 +327,27 @@ export default function App() {
           )}
         </main>
 
-        <BottomNav
-          active={tab}
-          unreadMailCount={unreadMailCount}
-          travelDot={save.petState !== "home"}
-          onSelect={handleSelectTab}
-        />
+        <BottomNav active={tab} unreadMailCount={unreadMailCount} onSelect={handleSelectTab} />
       </div>
+
+      {prepOpen && (
+        <div
+          className="fixed inset-0 z-40 flex items-center justify-center overflow-hidden overscroll-none bg-[#3B2E22]/40 p-4 backdrop-blur-[2px]"
+          onClick={() => setPrepOpen(false)}
+        >
+          <div
+            className="max-h-[85vh] w-full max-w-[430px] overflow-y-auto overscroll-contain rounded-3xl border border-[#E5D7C1] bg-[#FDF8EE] shadow-xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <TravelPrep
+              save={save}
+              onEquipItem={handleEquipItem}
+              onDepart={handleDepart}
+              onClose={() => setPrepOpen(false)}
+            />
+          </div>
+        </div>
+      )}
 
       {toast && (
         <div className="pointer-events-none fixed inset-x-0 bottom-20 z-50 flex justify-center px-4">

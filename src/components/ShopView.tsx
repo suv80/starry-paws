@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { TRAVEL_ITEMS } from "../data/catalog";
 import type { ItemCategory, SaveState, TravelItem } from "../types/game";
 
@@ -15,14 +15,7 @@ const CAT_LABEL: Record<ItemCategory, string> = {
 
 export function ShopView({ save, onBuyItem }: ShopViewProps) {
   const [cat, setCat] = useState<ItemCategory>("food");
-  const [toast, setToast] = useState<string | null>(null);
   const items = TRAVEL_ITEMS.filter((i) => i.category === cat);
-
-  useEffect(() => {
-    if (!toast) return;
-    const timer = window.setTimeout(() => setToast(null), 1600);
-    return () => window.clearTimeout(timer);
-  }, [toast]);
 
   return (
     <div className="flex flex-col gap-4 p-4">
@@ -72,10 +65,7 @@ export function ShopView({ save, onBuyItem }: ShopViewProps) {
               <button
                 type="button"
                 disabled={!canAfford}
-                onClick={() => {
-                  onBuyItem(item);
-                  setToast(`已购入「${item.name}」`);
-                }}
+                onClick={() => onBuyItem(item)}
                 className="shrink-0 rounded-full bg-[#D98254] px-3 py-1.5 text-[11px] font-medium text-white transition hover:bg-[#CA7448] disabled:bg-[#E5D7C1] disabled:text-[#8C7660]"
               >
                 {item.cost} 购入
